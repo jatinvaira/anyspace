@@ -1,0 +1,28 @@
+version: 1
+name: invoxbill
+source:
+  kind: local
+  path: /mnt/primary/invoxbill-dev
+connection:
+  kind: ssh
+  host: 203.0.113.10
+  user: dev
+  port: 22
+  identityFile: ~/.ssh/id_ed25519
+  jumpHost: null
+sync:
+  mode: live-push
+  delete: false
+  exclude:
+    - node_modules
+    - dist
+runtime:
+  template: invoxbill-services
+  memory: 9g
+  cpus: 3
+ports:
+  - local: 3000
+    remote: 13000
+data:
+  database: dev
+  kafkaGroup: invoxbill-dev

@@ -1,0 +1,9 @@
+.cursor/
+/target/
+**/node_modules/
+**/dist/
+.DS_Store
+*.swp
+.smoke-reports/
+apps/desktop/src-tauri/binaries/anyspace-agent-*
+apps/desktop/src-tauri/binaries/SHA256SUMS

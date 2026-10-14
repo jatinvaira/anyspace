@@ -1,0 +1,9 @@
+[package]
+name = "anyspace-telemetry"
+version.workspace = true
+edition.workspace = true
+
+[dependencies]
+serde = { workspace = true }
+
+[dev-dependencies]
