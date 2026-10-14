@@ -1,6 +1,6 @@
 # Scope
 
-Status: frozen after day 7 (20 October 2026) except for defects. Anything new needs a written reason that names which acceptance check it unblocks.
+Status: reopened 14 October 2026 for the **full resource platform** goal: catalog of storages, hosts, repos, cloud credentials, schedules, users/ACL, email/LLM keys, and multi-device export—implemented in phased releases while the SSH workspace beta path must keep passing smoke. Defects and platform work proceed in parallel; unrelated features still need a written reason tied to acceptance or platform phases.
 
 ## Beta, in
 

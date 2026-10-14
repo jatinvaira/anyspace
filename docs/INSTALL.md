@@ -5,6 +5,8 @@
 1. Install OpenSSH client (`ssh`, `scp`, `sftp`) and `rsync`.
 2. Install the signed Anyspace desktop package from the release artifacts (or build from source).
 3. On first launch the app starts the local agent on `127.0.0.1:9477` if it is not already running.
+4. Open **Resources & platform** to complete first-run setup: an owner user is created automatically; add folders, S3/R2 buckets, SSH hosts, Git repos, cron jobs, SMTP/LLM credentials, and optional team users. Secrets are stored under `~/.anyspace/secrets` (mode `0600`), not in exported catalog JSON.
+5. Optional CLI tools: `gh`, `rclone`, `aws`, `docker`, `git` — detected on the **Utilities** section of the platform panel.
 
 ## Workspace host (Ubuntu 22.04 / 24.04)
 

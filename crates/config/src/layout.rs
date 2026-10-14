@@ -27,6 +27,7 @@ impl Default for PanelLayout {
             ("logs", 6),
             ("diagnostics", 7),
             ("extensions", 8),
+            ("platform", 9),
         ];
         Self {
             version: 1,

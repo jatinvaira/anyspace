@@ -1,3 +1,6 @@
+mod catalog_api;
+
+use anyspace_catalog::{spawn_scheduler, CatalogService};
 use anyspace_agent_core::{
     build_diagnostics_bundle, diagnose_workspace, spawn_reconnect_loop, AgentDispatcher,
 };
@@ -26,6 +29,7 @@ use tracing::info;
 struct AppState {
     dispatcher: Arc<AgentDispatcher>,
     mcp: Arc<McpAdapter>,
+    catalog: Arc<CatalogService>,
 }
 
 #[derive(Deserialize)]
@@ -60,9 +64,12 @@ async fn main() {
     let dispatcher = Arc::new(AgentDispatcher::new());
     spawn_reconnect_loop(dispatcher.clone());
     let mcp = Arc::new(McpAdapter::new(dispatcher.clone()));
+    let catalog = Arc::new(CatalogService::new());
+    spawn_scheduler(catalog.store.clone());
     let state = AppState {
         dispatcher,
         mcp,
+        catalog,
     };
 
     let app = Router::new()
@@ -78,6 +85,20 @@ async fn main() {
         .route("/mcp/invoke", post(mcp_invoke))
         .route("/extensions/presets", post(write_presets))
         .route("/extensions/skills", get(skills_list))
+        .route("/catalog/meta", get(catalog_api::catalog_meta).patch(catalog_api::catalog_meta_patch))
+        .route("/resources", get(catalog_api::list_resources).post(catalog_api::create_resource))
+        .route("/resources/{id}", axum::routing::patch(catalog_api::patch_resource).delete(catalog_api::delete_resource))
+        .route("/resources/{id}/actions/{action}", post(catalog_api::resource_action))
+        .route("/projects", get(catalog_api::list_projects).post(catalog_api::create_project))
+        .route("/projects/{id}", axum::routing::delete(catalog_api::delete_project))
+        .route("/bindings", post(catalog_api::create_binding))
+        .route("/secrets", post(catalog_api::write_secret))
+        .route("/users", get(catalog_api::list_users).post(catalog_api::create_user))
+        .route("/ssh/keys/generate", post(catalog_api::ssh_generate_key))
+        .route("/ssh/keys/import", post(catalog_api::ssh_import_key))
+        .route("/utilities", get(catalog_api::utilities))
+        .route("/catalog/export", get(catalog_api::export_catalog))
+        .route("/catalog/import", post(catalog_api::import_catalog))
         .layer(CorsLayer::permissive())
         .with_state(state);
 

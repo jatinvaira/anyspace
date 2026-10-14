@@ -1,0 +1,27 @@
+[package]
+name = "anyspace-catalog"
+version.workspace = true
+edition.workspace = true
+
+[dependencies]
+anyspace-config = { workspace = true }
+serde = { workspace = true }
+serde_json = { workspace = true }
+serde_yaml = { workspace = true }
+thiserror = { workspace = true }
+tokio = { workspace = true }
+uuid = { workspace = true }
+chrono = { version = "0.4", features = ["serde"] }
+cron = "0.15"
+reqwest = { version = "0.12", default-features = false, features = ["json", "rustls-tls"] }
+sha2 = { workspace = true }
+hex = { workspace = true }
+hmac = "0.12"
+base64 = { workspace = true }
+tracing = { workspace = true }
+
+[dev-dependencies]
+tempfile = "3"
+
+[features]
+default = []

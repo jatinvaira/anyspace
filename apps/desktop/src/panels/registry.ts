@@ -8,6 +8,7 @@ import { RuntimePanel } from "./RuntimePanel";
 import { SyncPanel } from "./SyncPanel";
 import { TelemetryPanel } from "./TelemetryPanel";
 import { TunnelsPanel } from "./TunnelsPanel";
+import { PlatformPanel } from "./PlatformPanel";
 
 export type PanelId =
   | "connection"
@@ -18,7 +19,8 @@ export type PanelId =
   | "logs"
   | "tunnels"
   | "diagnostics"
-  | "extensions";
+  | "extensions"
+  | "platform";
 
 export const panelLabels: Record<PanelId, string> = {
   connection: "Connection",
@@ -30,6 +32,7 @@ export const panelLabels: Record<PanelId, string> = {
   tunnels: "Tunnels",
   diagnostics: "Diagnostics",
   extensions: "Extensions",
+  platform: "Resources & platform",
 };
 
 export const panelRegistry: Record<PanelId, ComponentType<{ workspaceName: string }>> = {
@@ -42,4 +45,5 @@ export const panelRegistry: Record<PanelId, ComponentType<{ workspaceName: strin
   tunnels: TunnelsPanel,
   diagnostics: DiagnosticsPanel,
   extensions: ExtensionsPanel,
+  platform: PlatformPanel,
 };

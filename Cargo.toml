@@ -8,6 +8,7 @@ members = [
     "crates/file-transfer",
     "crates/workspace-client",
     "crates/extensions",
+    "crates/catalog",
     "runner",
     "apps/agent",
 ]
@@ -19,6 +20,7 @@ license = "MIT"
 
 [workspace.dependencies]
 anyspace-config = { path = "crates/config" }
+anyspace-catalog = { path = "crates/catalog" }
 serde = { version = "1", features = ["derive"] }
 serde_json = "1"
 serde_yaml = "0.9"
