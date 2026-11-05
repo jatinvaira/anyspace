@@ -23,8 +23,7 @@ impl SecretVault {
     }
 
     pub fn from_home() -> Self {
-        let home = std::env::var("HOME").unwrap_or_else(|_| ".".into());
-        Self::new(PathBuf::from(home).join(".anyspace/secrets"))
+        Self::new(anyspace_config::anyspace_home().join("secrets"))
     }
 
     pub fn write(&self, plaintext: &[u8]) -> Result<String, VaultError> {

@@ -28,8 +28,7 @@ pub struct CatalogStore {
 
 impl CatalogStore {
     pub fn from_home() -> Self {
-        let home = std::env::var("HOME").unwrap_or_else(|_| ".".into());
-        let anyspace = PathBuf::from(home).join(".anyspace");
+        let anyspace = anyspace_config::anyspace_home();
         Self {
             root: anyspace.join("catalog"),
             vault: SecretVault::new(anyspace.join("secrets")),

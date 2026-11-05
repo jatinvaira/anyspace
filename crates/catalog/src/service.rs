@@ -426,6 +426,5 @@ fn resource_public(r: &Resource) -> Value {
 }
 
 fn keys_dir() -> PathBuf {
-    let home = std::env::var("HOME").unwrap_or_else(|_| ".".into());
-    PathBuf::from(home).join(".anyspace/keys")
+    anyspace_config::anyspace_home().join("keys")
 }

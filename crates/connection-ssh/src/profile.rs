@@ -22,7 +22,7 @@ impl SshProfile {
             host: conn.host.clone(),
             user: conn.user.clone(),
             port: conn.port,
-            identity_file: conn.identity_file.clone(),
+            identity_file: anyspace_config::expand_tilde(&conn.identity_file),
             jump_host: conn.jump_host.clone(),
             known_hosts_file,
         }

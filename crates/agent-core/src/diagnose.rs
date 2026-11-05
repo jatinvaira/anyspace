@@ -33,7 +33,7 @@ pub async fn diagnose_workspace(name: &str) -> Value {
         checks.push(json!({ "id": "workspace_validate", "ok": true }));
     }
 
-    let id_path = shellexpand_tilde(&ws.connection.identity_file);
+    let id_path = anyspace_config::expand_tilde(&ws.connection.identity_file);
     checks.push(json!({
         "id": "identity_file",
         "ok": Path::new(&id_path).exists(),
@@ -117,12 +117,4 @@ async fn run_remote_probe(profile: &SshProfile, cmd: &str, id: &str) -> Value {
         }),
         Err(e) => json!({ "id": id, "ok": false, "message": e.to_string() }),
     }
-}
-
-fn shellexpand_tilde(path: &str) -> String {
-    if path.starts_with("~/") {
-        let home = std::env::var("HOME").unwrap_or_default();
-        return format!("{}/{}", home.trim_end_matches('/'), path.trim_start_matches("~/"));
-    }
-    path.to_string()
 }
