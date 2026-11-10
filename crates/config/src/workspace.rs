@@ -52,11 +52,48 @@ pub enum SyncMode {
     LivePush,
 }
 
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize, Default)]
+#[serde(rename_all = "kebab-case")]
+pub enum RuntimeKind {
+    #[default]
+    Auto,
+    Compose,
+    Process,
+    Static,
+}
+
+fn default_template() -> String {
+    "generic".to_string()
+}
+
+fn default_memory() -> String {
+    "2g".to_string()
+}
+
+fn default_cpus() -> f64 {
+    2.0
+}
+
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct RuntimeSpec {
+    #[serde(default = "default_template")]
     pub template: String,
+    #[serde(default)]
+    pub kind: RuntimeKind,
+    #[serde(default = "default_memory")]
     pub memory: String,
+    #[serde(default = "default_cpus")]
     pub cpus: f64,
+    #[serde(default, rename = "startCmd")]
+    pub start_cmd: Option<String>,
+    #[serde(default, rename = "stopCmd")]
+    pub stop_cmd: Option<String>,
+    #[serde(default, rename = "buildCmd")]
+    pub build_cmd: Option<String>,
+    #[serde(default, rename = "composeFile")]
+    pub compose_file: Option<String>,
+    #[serde(default)]
+    pub workdir: Option<String>,
 }
 
 #[derive(Debug, Clone, Serialize, Deserialize)]
@@ -96,7 +133,7 @@ pub fn validate_workspace(ws: &WorkspaceFile) -> Result<(), ConfigError> {
     if ws.source.kind != "local" {
         return Err(ConfigError::Validation("source.kind must be local".into()));
     }
-    if !ws.source.path.starts_with('/') {
+    if !is_absolute_path(&ws.source.path) {
         return Err(ConfigError::Validation("source.path must be absolute".into()));
     }
     if ws.connection.kind != "ssh" {
@@ -136,4 +173,19 @@ fn is_valid_workspace_name(name: &str) -> bool {
         return false;
     }
     chars.all(|c| c.is_ascii_lowercase() || c.is_ascii_digit() || c == '-')
+}
+
+fn is_absolute_path(path: &str) -> bool {
+    if path.starts_with('/') || path.starts_with("\\\\") {
+        return true;
+    }
+    let bytes = path.as_bytes();
+    if bytes.len() >= 3
+        && bytes[0].is_ascii_alphabetic()
+        && bytes[1] == b':'
+        && (bytes[2] == b'\\' || bytes[2] == b'/')
+    {
+        return true;
+    }
+    std::path::Path::new(path).is_absolute()
 }
