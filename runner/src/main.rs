@@ -3,6 +3,7 @@ use std::io::{self, Read};
 mod compose;
 mod health;
 mod handler;
+mod process;
 mod protocol_io;
 mod telemetry;
 

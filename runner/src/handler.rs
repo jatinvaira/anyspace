@@ -5,8 +5,64 @@ use anyspace_config::{OperationName, ProtocolRequest, ProtocolResponse, PROTOCOL
 use serde_json::{json, Value};
 
 use crate::compose::{
-    ensure_under_root, is_valid_service, observed_from_ps, run_compose, workspace_root,
+    ensure_under_root, has_compose_file, is_valid_service, observed_from_ps_with_file,
+    run_compose_with_file, workspace_root,
 };
+use crate::process::{
+    has_pid_file, process_logs, process_status, start_process, stop_process,
+};
+
+#[derive(Clone, Copy, PartialEq, Eq)]
+enum ResolvedRuntime {
+    Compose,
+    Process,
+    Static,
+}
+
+struct RuntimeOpts<'a> {
+    kind: ResolvedRuntime,
+    start_cmd: Option<&'a str>,
+    stop_cmd: Option<&'a str>,
+    compose_file: Option<&'a str>,
+    workdir: Option<&'a str>,
+}
+
+fn resolve_runtime<'a>(name: &str, input: &'a Value) -> RuntimeOpts<'a> {
+    let rt = input.get("runtime");
+    let kind_str = rt
+        .and_then(|r| r.get("kind"))
+        .and_then(|v| v.as_str())
+        .unwrap_or("auto");
+    let start_cmd = rt.and_then(|r| r.get("startCmd")).and_then(|v| v.as_str());
+    let stop_cmd = rt.and_then(|r| r.get("stopCmd")).and_then(|v| v.as_str());
+    let compose_file = rt.and_then(|r| r.get("composeFile")).and_then(|v| v.as_str());
+    let workdir = rt.and_then(|r| r.get("workdir")).and_then(|v| v.as_str());
+
+    let kind = match kind_str {
+        "compose" => ResolvedRuntime::Compose,
+        "process" => ResolvedRuntime::Process,
+        "static" => ResolvedRuntime::Static,
+        _ => {
+            if start_cmd.map(|s| !s.trim().is_empty()).unwrap_or(false)
+                && compose_file.map(|s| s.trim().is_empty()).unwrap_or(true)
+                && !has_compose_file(name, None)
+            {
+                ResolvedRuntime::Process
+            } else if has_pid_file(name) && !has_compose_file(name, compose_file) {
+                ResolvedRuntime::Process
+            } else {
+                ResolvedRuntime::Compose
+            }
+        }
+    };
+    RuntimeOpts {
+        kind,
+        start_cmd,
+        stop_cmd,
+        compose_file,
+        workdir,
+    }
+}
 
 static IDEM: LazyLock<Mutex<HashMap<String, String>>> =
     LazyLock::new(|| Mutex::new(HashMap::new()));
@@ -34,7 +90,18 @@ pub fn handle_request(req: &ProtocolRequest) -> ProtocolResponse {
     match op {
         OperationName::WorkspaceStatus => {
             let name = req.input.get("name").and_then(|v| v.as_str()).unwrap_or("");
-            let observed = observed_from_ps(name);
+            let rt = resolve_runtime(name, &req.input);
+            let observed = match rt.kind {
+                ResolvedRuntime::Compose => observed_from_ps_with_file(name, rt.compose_file),
+                ResolvedRuntime::Process => process_status(name),
+                ResolvedRuntime::Static => {
+                    if workspace_root(name).map(|p| p.exists()).unwrap_or(false) {
+                        "running".into()
+                    } else {
+                        "stopped".into()
+                    }
+                }
+            };
             ProtocolResponse::success(
                 &req.request_id,
                 op.as_str(),
@@ -50,11 +117,18 @@ pub fn handle_request(req: &ProtocolRequest) -> ProtocolResponse {
                 .get("idempotency_key")
                 .and_then(|v| v.as_str())
                 .unwrap_or("");
+            let rt = resolve_runtime(name, &req.input);
             {
-                let mut idem = IDEM.lock().unwrap();
+                let idem = IDEM.lock().unwrap();
                 if let Some(prev) = idem.get(name) {
-                    if prev == key {
-                        let observed = observed_from_ps(name);
+                    if prev == key && !key.is_empty() {
+                        let observed = match rt.kind {
+                            ResolvedRuntime::Compose => {
+                                observed_from_ps_with_file(name, rt.compose_file)
+                            }
+                            ResolvedRuntime::Process => process_status(name),
+                            ResolvedRuntime::Static => "running".into(),
+                        };
                         return ProtocolResponse::success(
                             &req.request_id,
                             op.as_str(),
@@ -65,12 +139,29 @@ pub fn handle_request(req: &ProtocolRequest) -> ProtocolResponse {
                     }
                 }
             }
-            if run_compose(name, &["up", "-d"]).map(|o| o.status.success()).unwrap_or(false) {
+            let started = match rt.kind {
+                ResolvedRuntime::Compose => {
+                    run_compose_with_file(name, rt.compose_file, &["up", "-d"])
+                        .map(|o| o.status.success())
+                        .unwrap_or(false)
+                }
+                ResolvedRuntime::Process => {
+                    start_process(name, rt.start_cmd.unwrap_or(""), rt.workdir).is_ok()
+                }
+                ResolvedRuntime::Static => workspace_root(name)
+                    .map(|p| std::fs::create_dir_all(p).is_ok())
+                    .unwrap_or(false),
+            };
+            if started {
                 if !key.is_empty() {
                     let mut idem = IDEM.lock().unwrap();
                     idem.insert(name.to_string(), key.to_string());
                 }
-                let observed = observed_from_ps(name);
+                let observed = match rt.kind {
+                    ResolvedRuntime::Compose => observed_from_ps_with_file(name, rt.compose_file),
+                    ResolvedRuntime::Process => process_status(name),
+                    ResolvedRuntime::Static => "running".into(),
+                };
                 ProtocolResponse::success(
                     &req.request_id,
                     op.as_str(),
@@ -79,30 +170,51 @@ pub fn handle_request(req: &ProtocolRequest) -> ProtocolResponse {
                     None,
                 )
             } else {
-                ProtocolResponse::error(&req.request_id, "unavailable", "compose up failed")
+                ProtocolResponse::error(&req.request_id, "unavailable", "workspace start failed")
             }
         }
         OperationName::WorkspaceRestart => {
             let name = req.input.get("name").and_then(|v| v.as_str()).unwrap_or("");
-            let service = req
-                .input
-                .get("service")
-                .and_then(|v| v.as_str())
-                .unwrap_or("");
-            let parts = if service.is_empty() {
-                vec!["restart"]
-            } else if is_valid_service(service) {
-                vec!["restart", service]
-            } else {
-                return ProtocolResponse::error(&req.request_id, "denied", "invalid service name");
+            let rt = resolve_runtime(name, &req.input);
+            let observed = match rt.kind {
+                ResolvedRuntime::Compose => {
+                    let service = req
+                        .input
+                        .get("service")
+                        .and_then(|v| v.as_str())
+                        .unwrap_or("");
+                    let parts = if service.is_empty() {
+                        vec!["restart"]
+                    } else if is_valid_service(service) {
+                        vec!["restart", service]
+                    } else {
+                        return ProtocolResponse::error(
+                            &req.request_id,
+                            "denied",
+                            "invalid service name",
+                        );
+                    };
+                    let ok = run_compose_with_file(name, rt.compose_file, &parts)
+                        .map(|o| o.status.success())
+                        .unwrap_or(false);
+                    if !ok {
+                        return ProtocolResponse::error(
+                            &req.request_id,
+                            "unavailable",
+                            "compose restart failed",
+                        );
+                    }
+                    observed_from_ps_with_file(name, rt.compose_file)
+                }
+                ResolvedRuntime::Process => {
+                    let _ = stop_process(name, rt.stop_cmd);
+                    if let Err(e) = start_process(name, rt.start_cmd.unwrap_or(""), rt.workdir) {
+                        return ProtocolResponse::error(&req.request_id, "unavailable", &e);
+                    }
+                    process_status(name)
+                }
+                ResolvedRuntime::Static => "running".into(),
             };
-            let ok = run_compose(name, &parts)
-                .map(|o| o.status.success())
-                .unwrap_or(false);
-            if !ok {
-                return ProtocolResponse::error(&req.request_id, "unavailable", "compose restart failed");
-            }
-            let observed = observed_from_ps(name);
             ProtocolResponse::success(
                 &req.request_id,
                 op.as_str(),
@@ -113,13 +225,28 @@ pub fn handle_request(req: &ProtocolRequest) -> ProtocolResponse {
         }
         OperationName::WorkspaceStop => {
             let name = req.input.get("name").and_then(|v| v.as_str()).unwrap_or("");
-            let ok = run_compose(name, &["stop"])
-                .map(|o| o.status.success())
-                .unwrap_or(false);
+            let rt = resolve_runtime(name, &req.input);
+            let ok = match rt.kind {
+                ResolvedRuntime::Compose => {
+                    run_compose_with_file(name, rt.compose_file, &["stop"])
+                        .map(|o| o.status.success())
+                        .unwrap_or(false)
+                }
+                ResolvedRuntime::Process => stop_process(name, rt.stop_cmd).is_ok(),
+                ResolvedRuntime::Static => true,
+            };
             if !ok {
-                return ProtocolResponse::error(&req.request_id, "unavailable", "compose stop failed");
+                return ProtocolResponse::error(
+                    &req.request_id,
+                    "unavailable",
+                    "workspace stop failed",
+                );
             }
-            let observed = observed_from_ps(name);
+            let observed = match rt.kind {
+                ResolvedRuntime::Compose => observed_from_ps_with_file(name, rt.compose_file),
+                ResolvedRuntime::Process => process_status(name),
+                ResolvedRuntime::Static => "stopped".into(),
+            };
             ProtocolResponse::success(
                 &req.request_id,
                 op.as_str(),
@@ -130,23 +257,33 @@ pub fn handle_request(req: &ProtocolRequest) -> ProtocolResponse {
         }
         OperationName::WorkspaceLogs => {
             let name = req.input.get("name").and_then(|v| v.as_str()).unwrap_or("");
-            let service = req
-                .input
-                .get("service")
-                .and_then(|v| v.as_str())
-                .unwrap_or("");
-            if !service.is_empty() && !is_valid_service(service) {
-                return ProtocolResponse::error(&req.request_id, "denied", "invalid service name");
-            }
-            let parts = if service.is_empty() {
-                vec!["logs", "--tail", "100"]
-            } else {
-                vec!["logs", "--tail", "100", service]
+            let rt = resolve_runtime(name, &req.input);
+            let logs = match rt.kind {
+                ResolvedRuntime::Compose => {
+                    let service = req
+                        .input
+                        .get("service")
+                        .and_then(|v| v.as_str())
+                        .unwrap_or("");
+                    if !service.is_empty() && !is_valid_service(service) {
+                        return ProtocolResponse::error(
+                            &req.request_id,
+                            "denied",
+                            "invalid service name",
+                        );
+                    }
+                    let parts = if service.is_empty() {
+                        vec!["logs", "--tail", "100"]
+                    } else {
+                        vec!["logs", "--tail", "100", service]
+                    };
+                    let out = run_compose_with_file(name, rt.compose_file, &parts);
+                    out.map(|o| String::from_utf8_lossy(&o.stdout).to_string())
+                        .unwrap_or_default()
+                }
+                ResolvedRuntime::Process => process_logs(name, 100),
+                ResolvedRuntime::Static => String::new(),
             };
-            let out = run_compose(name, &parts);
-            let logs = out
-                .map(|o| String::from_utf8_lossy(&o.stdout).to_string())
-                .unwrap_or_default();
             ProtocolResponse::success(
                 &req.request_id,
                 op.as_str(),

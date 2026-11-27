@@ -41,8 +41,55 @@ pub fn is_valid_service(name: &str) -> bool {
     chars.all(|c| c.is_ascii_lowercase() || c.is_ascii_digit() || c == '_' || c == '-')
 }
 
-pub fn compose_argv(name: &str, parts: &[&str]) -> Result<Vec<String>, String> {
-    let project_dir = compose_project_dir(name)?;
+pub fn has_compose_file(name: &str, compose_file_opt: Option<&str>) -> bool {
+    let Ok(root) = workspace_root(name) else {
+        return false;
+    };
+    if let Some(cf) = compose_file_opt.filter(|s| !s.trim().is_empty()) {
+        return root.join(cf).exists();
+    }
+    let candidates = [
+        "compose.yaml",
+        "compose.yml",
+        "docker-compose.yaml",
+        "docker-compose.yml",
+        "compose/compose.yaml",
+        "compose/compose.yml",
+        "compose/docker-compose.yaml",
+        "compose/docker-compose.yml",
+    ];
+    candidates.iter().any(|c| root.join(c).exists())
+}
+
+pub fn compose_argv_with_file(
+    name: &str,
+    compose_file_opt: Option<&str>,
+    parts: &[&str],
+) -> Result<Vec<String>, String> {
+    let root = workspace_root(name)?;
+    let mut project_dir = compose_project_dir(name)?;
+    let mut explicit_file: Option<PathBuf> = None;
+
+    if let Some(cf) = compose_file_opt.filter(|s| !s.trim().is_empty()) {
+        let p = ensure_under_root(&root, std::path::Path::new(cf))?;
+        project_dir = p.parent().unwrap_or(&root).to_path_buf();
+        explicit_file = Some(p);
+    } else {
+        for cf in [
+            "compose.yaml",
+            "compose.yml",
+            "docker-compose.yaml",
+            "docker-compose.yml",
+        ] {
+            let p = root.join(cf);
+            if p.exists() {
+                project_dir = root.clone();
+                explicit_file = Some(p);
+                break;
+            }
+        }
+    }
+
     let mut argv = vec![
         docker_bin(),
         "compose".to_string(),
@@ -51,14 +98,30 @@ pub fn compose_argv(name: &str, parts: &[&str]) -> Result<Vec<String>, String> {
         "--project-name".to_string(),
         name.to_string(),
     ];
+    if let Some(f) = explicit_file {
+        argv.push("-f".to_string());
+        argv.push(f.to_string_lossy().to_string());
+    }
     for p in parts {
         argv.push((*p).to_string());
     }
     Ok(argv)
 }
 
+pub fn compose_argv(name: &str, parts: &[&str]) -> Result<Vec<String>, String> {
+    compose_argv_with_file(name, None, parts)
+}
+
 pub fn run_compose(name: &str, parts: &[&str]) -> Result<std::process::Output, String> {
-    let argv = compose_argv(name, parts)?;
+    run_compose_with_file(name, None, parts)
+}
+
+pub fn run_compose_with_file(
+    name: &str,
+    compose_file_opt: Option<&str>,
+    parts: &[&str],
+) -> Result<std::process::Output, String> {
+    let argv = compose_argv_with_file(name, compose_file_opt, parts)?;
     let bin = &argv[0];
     Command::new(bin)
         .args(&argv[1..])
@@ -67,7 +130,11 @@ pub fn run_compose(name: &str, parts: &[&str]) -> Result<std::process::Output, S
 }
 
 pub fn observed_from_ps(name: &str) -> String {
-    let out = run_compose(name, &["ps", "--format", "json"]);
+    observed_from_ps_with_file(name, None)
+}
+
+pub fn observed_from_ps_with_file(name: &str, compose_file_opt: Option<&str>) -> String {
+    let out = run_compose_with_file(name, compose_file_opt, &["ps", "--format", "json"]);
     match out {
         Ok(o) if o.status.success() => {
             let text = String::from_utf8_lossy(&o.stdout);

@@ -327,13 +327,14 @@ impl AgentDispatcher {
                 if let Err(e) = validate_template_start(&ws) {
                     return Ok(ProtocolResponse::error("local", "denied", &e));
                 }
+                let rt = runtime_json(&action.name);
                 let mut rec = self.reconcile.lock().await;
                 rec.set_desired(&action.name, DesiredState::Running);
                 let observed = self
                     .runner_call(
                         &action.name,
                         OperationName::WorkspaceStart,
-                        json!({ "name": action.name, "idempotency_key": key }),
+                        json!({ "name": action.name, "idempotency_key": key, "runtime": rt }),
                     )
                     .await?;
                 if !observed.ok {
@@ -348,7 +349,7 @@ impl AgentDispatcher {
                     .runner_call(
                         &action.name,
                         OperationName::WorkspaceStatus,
-                        json!({ "name": action.name }),
+                        json!({ "name": action.name, "runtime": rt }),
                     )
                     .await?;
                 let obs = status
@@ -379,13 +380,14 @@ impl AgentDispatcher {
             OperationName::WorkspaceStop => {
                 let action: WorkspaceActionInput =
                     serde_json::from_value(input).map_err(|e| DispatchError::Message(e.to_string()))?;
+                let rt = runtime_json(&action.name);
                 let mut rec = self.reconcile.lock().await;
                 rec.set_desired(&action.name, DesiredState::Stopped);
                 let observed = self
                     .runner_call(
                         &action.name,
                         OperationName::WorkspaceStop,
-                        json!({ "name": action.name }),
+                        json!({ "name": action.name, "runtime": rt }),
                     )
                     .await?;
                 if !observed.ok {
@@ -396,7 +398,7 @@ impl AgentDispatcher {
                     .runner_call(
                         &action.name,
                         OperationName::WorkspaceStatus,
-                        json!({ "name": action.name }),
+                        json!({ "name": action.name, "runtime": rt }),
                     )
                     .await?;
                 let obs = status
@@ -417,8 +419,9 @@ impl AgentDispatcher {
                     .get("name")
                     .and_then(|v| v.as_str())
                     .unwrap_or("default");
+                let rt = runtime_json(name);
                 let status = self
-                    .runner_call(name, OperationName::WorkspaceStatus, json!({ "name": name }))
+                    .runner_call(name, OperationName::WorkspaceStatus, json!({ "name": name, "runtime": rt }))
                     .await?;
                 let obs = status
                     .observed
@@ -547,7 +550,13 @@ impl AgentDispatcher {
                     .and_then(|v| v.as_str())
                     .unwrap_or("default")
                     .to_string();
-                self.runner_call(&name, operation, input).await
+                let mut payload = input;
+                if operation != OperationName::FileList {
+                    if let Some(obj) = payload.as_object_mut() {
+                        obj.insert("runtime".into(), runtime_json(&name));
+                    }
+                }
+                self.runner_call(&name, operation, payload).await
             }
             OperationName::FileGet => {
                 let name = input.get("name").and_then(|v| v.as_str()).unwrap_or("default");
@@ -766,4 +775,18 @@ fn remote_manifest_map(data: Option<Value>) -> HashMap<String, anyspace_file_tra
         }
     }
     map
+}
+
+fn runtime_json(name: &str) -> Value {
+    if let Ok(ws) = load_workspace(name) {
+        json!({
+            "kind": ws.runtime.kind,
+            "startCmd": ws.runtime.start_cmd,
+            "stopCmd": ws.runtime.stop_cmd,
+            "composeFile": ws.runtime.compose_file,
+            "workdir": ws.runtime.workdir,
+        })
+    } else {
+        json!({ "kind": "auto" })
+    }
 }
