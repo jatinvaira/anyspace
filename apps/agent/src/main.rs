@@ -76,8 +76,10 @@ async fn main() {
         .route("/health", get(health))
         .route("/dispatch", post(dispatch))
         .route("/events", get(events_sse))
-        .route("/workspaces", get(list_workspaces))
-        .route("/workspaces/{name}", get(workspace_config))
+        .route("/workspaces", get(list_workspaces).post(create_workspace))
+        .route("/workspaces/{name}", get(workspace_config).delete(delete_workspace))
+        .route("/projects/detect", post(detect_project_route))
+        .route("/system/info", get(system_info))
         .route("/workspaces/{name}/diagnose", get(workspace_diagnose))
         .route("/diagnostics/bundle", post(diagnostics_bundle))
         .route("/layout", get(get_layout).post(save_layout))
@@ -155,6 +157,147 @@ async fn list_workspaces() -> Json<Value> {
     Json(json!({ "workspaces": list_workspace_names() }))
 }
 
+#[derive(Deserialize)]
+struct DetectBody {
+    path: String,
+}
+
+async fn detect_project_route(Json(body): Json<DetectBody>) -> Json<Value> {
+    let expanded = anyspace_config::expand_tilde(body.path.trim());
+    match anyspace_config::detect_project(&expanded) {
+        Ok(detected) => Json(json!({ "ok": true, "detected": detected })),
+        Err(e) => Json(json!({ "ok": false, "message": e })),
+    }
+}
+
+async fn system_info() -> Json<Value> {
+    let home = anyspace_config::user_home_dir();
+    let default_id = home.join(".ssh").join("id_ed25519");
+    Json(json!({
+        "os": std::env::consts::OS,
+        "arch": std::env::consts::ARCH,
+        "home": home.to_string_lossy(),
+        "default_identity_file": default_id.to_string_lossy(),
+    }))
+}
+
+#[derive(Deserialize)]
+struct CreateWorkspaceBody {
+    name: String,
+    source_path: String,
+    host: String,
+    user: String,
+    #[serde(default = "default_ssh_port")]
+    port: u16,
+    identity_file: String,
+    #[serde(default)]
+    jump_host: Option<String>,
+    #[serde(default)]
+    runtime_kind: anyspace_config::RuntimeKind,
+    #[serde(default = "default_template_str")]
+    template: String,
+    #[serde(default = "default_memory_str")]
+    memory: String,
+    #[serde(default = "default_cpus_val")]
+    cpus: f64,
+    #[serde(default)]
+    start_cmd: Option<String>,
+    #[serde(default)]
+    stop_cmd: Option<String>,
+    #[serde(default)]
+    build_cmd: Option<String>,
+    #[serde(default)]
+    compose_file: Option<String>,
+    #[serde(default)]
+    workdir: Option<String>,
+    #[serde(default)]
+    ports: Vec<anyspace_config::PortForward>,
+    #[serde(default)]
+    exclude: Vec<String>,
+    #[serde(default)]
+    delete: bool,
+}
+
+fn default_ssh_port() -> u16 { 22 }
+fn default_template_str() -> String { "generic".into() }
+fn default_memory_str() -> String { "2g".into() }
+fn default_cpus_val() -> f64 { 2.0 }
+
+async fn create_workspace(Json(body): Json<CreateWorkspaceBody>) -> Json<Value> {
+    let mut exclude = body.exclude;
+    for req in [".env", ".git"] {
+        if !exclude.iter().any(|e| e == req) {
+            exclude.push(req.to_string());
+        }
+    }
+    let ws = anyspace_config::WorkspaceFile {
+        version: 1,
+        name: body.name.trim().to_lowercase(),
+        source: anyspace_config::SourceSpec {
+            kind: "local".into(),
+            path: anyspace_config::expand_tilde(body.source_path.trim()),
+        },
+        connection: anyspace_config::ConnectionSpec {
+            kind: "ssh".into(),
+            host: body.host.trim().to_string(),
+            user: body.user.trim().to_string(),
+            port: body.port,
+            identity_file: body.identity_file.trim().to_string(),
+            jump_host: body.jump_host.filter(|s| !s.trim().is_empty()),
+        },
+        sync: anyspace_config::SyncSpec {
+            mode: anyspace_config::SyncMode::LivePush,
+            delete: body.delete,
+            exclude,
+        },
+        runtime: anyspace_config::RuntimeSpec {
+            template: body.template,
+            kind: body.runtime_kind,
+            memory: body.memory,
+            cpus: body.cpus,
+            start_cmd: body.start_cmd.filter(|s| !s.trim().is_empty()),
+            stop_cmd: body.stop_cmd.filter(|s| !s.trim().is_empty()),
+            build_cmd: body.build_cmd.filter(|s| !s.trim().is_empty()),
+            compose_file: body.compose_file.filter(|s| !s.trim().is_empty()),
+            workdir: body.workdir.filter(|s| !s.trim().is_empty()),
+        },
+        ports: body.ports,
+        data: Default::default(),
+    };
+
+    if let Err(e) = anyspace_config::validate_workspace(&ws) {
+        return Json(json!({ "ok": false, "message": e.to_string() }));
+    }
+    let path = anyspace_config::workspace_file_path(&ws.name);
+    if let Some(parent) = path.parent() {
+        if let Err(e) = std::fs::create_dir_all(parent) {
+            return Json(json!({ "ok": false, "message": e.to_string() }));
+        }
+    }
+    let yaml = match serde_yaml::to_string(&ws) {
+        Ok(y) => y,
+        Err(e) => return Json(json!({ "ok": false, "message": e.to_string() })),
+    };
+    if let Err(e) = std::fs::write(&path, yaml) {
+        return Json(json!({ "ok": false, "message": e.to_string() }));
+    }
+    match workspace_public_config(&ws.name) {
+        Ok(cfg) => Json(json!({ "ok": true, "workspace": cfg })),
+        Err(e) => Json(json!({ "ok": false, "message": e })),
+    }
+}
+
+async fn delete_workspace(Path(name): Path<String>) -> Json<Value> {
+    let path = anyspace_config::workspace_file_path(&name);
+    if !path.exists() {
+        return Json(json!({ "ok": false, "message": "workspace not found" }));
+    }
+    match std::fs::remove_file(&path) {
+        Ok(()) => Json(json!({ "ok": true })),
+        Err(e) => Json(json!({ "ok": false, "message": e.to_string() })),
+    }
+}
+
 async fn workspace_diagnose(Path(name): Path<String>) -> Json<Value> {
     Json(diagnose_workspace(&name).await)
 }
@@ -203,8 +346,7 @@ async fn save_layout(Json(layout): Json<PanelLayout>) -> Json<Health> {
 }
 
 fn layout_path() -> PathBuf {
-    let home = std::env::var("HOME").unwrap_or_else(|_| ".".into());
-    PathBuf::from(home).join(".anyspace/layout.yaml")
+    anyspace_config::anyspace_home().join("layout.yaml")
 }
 
 async fn mcp_tools(_state: State<AppState>) -> Json<Value> {
@@ -227,12 +369,7 @@ struct PresetBody {
 }
 
 async fn write_presets(Json(body): Json<PresetBody>) -> Json<Health> {
-    let dir = PathBuf::from(
-        std::env::var("HOME")
-            .unwrap_or_else(|_| ".".into())
-            .to_string(),
-    )
-    .join(".anyspace/presets");
+    let dir = anyspace_config::anyspace_home().join("presets");
     let _ = std::fs::create_dir_all(&dir);
     let _ = write_cursor_preset(&dir, &body.command);
     let _ = write_claude_preset(&dir, &body.command);
@@ -262,11 +399,6 @@ async fn run_mcp_stdio() {
 }
 
 async fn skills_list() -> Json<Value> {
-    let dir = PathBuf::from(
-        std::env::var("HOME")
-            .unwrap_or_else(|_| ".".into())
-            .to_string(),
-    )
-    .join(".anyspace/skills");
+    let dir = anyspace_config::anyspace_home().join("skills");
     Json(json!({ "skills": list_skills(&dir) }))
 }
