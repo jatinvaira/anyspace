@@ -8,19 +8,34 @@ fn agent_binary() -> PathBuf {
     if let Ok(p) = std::env::var("ANYSPACE_AGENT_BIN") {
         return PathBuf::from(p);
     }
+    let candidates: &[&str] = if cfg!(windows) {
+        &[
+            "anyspace-agent.exe",
+            "anyspace-agent-x86_64-pc-windows-msvc.exe",
+            "anyspace-agent-aarch64-pc-windows-msvc.exe",
+        ]
+    } else {
+        &[
+            "anyspace-agent",
+            "anyspace-agent-x86_64-unknown-linux-gnu",
+            "anyspace-agent-aarch64-unknown-linux-gnu",
+        ]
+    };
     if let Ok(exe) = std::env::current_exe() {
         if let Some(dir) = exe.parent() {
-            let sidecar = dir.join("anyspace-agent");
-            if sidecar.exists() {
-                return sidecar;
-            }
-            let named = dir.join("anyspace-agent-x86_64-unknown-linux-gnu");
-            if named.exists() {
-                return named;
+            for name in candidates {
+                let sidecar = dir.join(name);
+                if sidecar.exists() {
+                    return sidecar;
+                }
             }
         }
     }
-    PathBuf::from("anyspace-agent")
+    PathBuf::from(if cfg!(windows) {
+        "anyspace-agent.exe"
+    } else {
+        "anyspace-agent"
+    })
 }
 
 fn spawn_agent_if_needed() {
@@ -28,14 +43,21 @@ fn spawn_agent_if_needed() {
         return;
     }
     let bin = agent_binary();
-    if !bin.exists() && bin.to_string_lossy() == "anyspace-agent" {
+    if !bin.exists()
+        && (bin.to_string_lossy() == "anyspace-agent"
+            || bin.to_string_lossy() == "anyspace-agent.exe")
+    {
         return;
     }
-    let child = Command::new(&bin)
-        .stdout(Stdio::null())
-        .stderr(Stdio::null())
-        .spawn();
-    if let Ok(c) = child {
+    let mut cmd = Command::new(&bin);
+    cmd.stdout(Stdio::null()).stderr(Stdio::null());
+    #[cfg(windows)]
+    {
+        use std::os::windows::process::CommandExt;
+        const CREATE_NO_WINDOW: u32 = 0x0800_0000;
+        cmd.creation_flags(CREATE_NO_WINDOW);
+    }
+    if let Ok(c) = cmd.spawn() {
         *AGENT_CHILD.lock().unwrap() = Some(c);
     }
 }
