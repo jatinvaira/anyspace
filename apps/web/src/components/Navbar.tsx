@@ -1,15 +1,14 @@
 "use client";
 
-import { ArrowUpRight, Terminal } from "lucide-react";
+import { ArrowUpRight } from "lucide-react";
+import { AnyspaceLogo } from "./AnyspaceLogo";
 
 export function Navbar() {
   return (
     <header className="sticky top-0 z-50 border-b border-slate-800/70 bg-[#06090e]/80 backdrop-blur-xl">
       <div className="mx-auto flex h-16 max-w-7xl items-center justify-between px-6">
         <a href="#" className="flex items-center gap-2.5">
-          <span className="flex h-8 w-8 items-center justify-center rounded-lg border border-emerald-400/30 bg-emerald-400/10 text-emerald-300">
-            <Terminal className="h-4 w-4" />
-          </span>
+          <AnyspaceLogo className="h-8 w-8" />
           <span className="text-base font-semibold tracking-tight text-white">
             Anyspace
           </span>
