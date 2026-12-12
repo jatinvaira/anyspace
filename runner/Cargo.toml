@@ -2,6 +2,9 @@
 name = "anyspace-runner"
 version.workspace = true
 edition.workspace = true
+license.workspace = true
+repository.workspace = true
+description.workspace = true
 
 [[bin]]
 name = "anyspace-runner"
@@ -9,7 +12,7 @@ path = "src/main.rs"
 
 [dependencies]
 anyspace-config = { workspace = true }
-anyspace-file-transfer = { path = "../crates/file-transfer" }
+anyspace-file-transfer = { version = "0.1.0", path = "../crates/file-transfer" }
 serde = { workspace = true }
 serde_json = { workspace = true }
 tokio = { workspace = true }

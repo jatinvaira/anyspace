@@ -2,13 +2,16 @@
 name = "anyspace-agent-core"
 version.workspace = true
 edition.workspace = true
+license.workspace = true
+repository.workspace = true
+description.workspace = true
 
 [dependencies]
 anyspace-config = { workspace = true }
-anyspace-connection-ssh = { path = "../connection-ssh" }
-anyspace-file-transfer = { path = "../file-transfer" }
-anyspace-telemetry = { path = "../telemetry" }
-anyspace-workspace-client = { path = "../workspace-client" }
+anyspace-connection-ssh = { version = "0.1.0", path = "../connection-ssh" }
+anyspace-file-transfer = { version = "0.1.0", path = "../file-transfer" }
+anyspace-telemetry = { version = "0.1.0", path = "../telemetry" }
+anyspace-workspace-client = { version = "0.1.0", path = "../workspace-client" }
 async-trait = { workspace = true }
 serde = { workspace = true }
 serde_json = { workspace = true }

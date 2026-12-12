@@ -1,0 +1,32 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "anyspace"
+version = "0.1.0"
+description = "Local-first, bring-your-own-server remote workspace controller for Windows and Linux."
+readme = "README.md"
+license = { text = "MIT" }
+requires-python = ">=3.9"
+keywords = ["anyspace", "remote-development", "openssh", "docker-compose", "workspace", "mcp"]
+classifiers = [
+  "Development Status :: 4 - Beta",
+  "Intended Audience :: Developers",
+  "License :: OSI Approved :: MIT License",
+  "Operating System :: POSIX :: Linux",
+  "Operating System :: Microsoft :: Windows",
+  "Programming Language :: Python :: 3",
+  "Programming Language :: Rust",
+  "Topic :: Software Development",
+]
+
+[project.urls]
+Homepage = "https://anyspace.vaira.cc"
+Repository = "https://github.com/jatinvaira/anyspace"
+
+[project.scripts]
+anyspace = "anyspace_cli.cli:main"
+
+[tool.setuptools.packages.find]
+where = ["src"]
