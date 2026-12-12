@@ -1,10 +1,14 @@
-import { ArrowRight, Shield } from "lucide-react";
+import { ArrowRight, ArrowUpRight } from "lucide-react";
 import { ArchitectureSection } from "@/components/ArchitectureSection";
 import { BentoFeatures } from "@/components/BentoFeatures";
 import { DownloadSection } from "@/components/DownloadSection";
 import { Footer } from "@/components/Footer";
 import { Navbar } from "@/components/Navbar";
+import { SetupGuide } from "@/components/SetupGuide";
+import { SystemDiagrams } from "@/components/SystemDiagrams";
 import { WorkspaceMockup } from "@/components/WorkspaceMockup";
+
+const GITHUB_URL = "https://github.com/jatinvaira/anyspace";
 
 export default function HomePage() {
   return (
@@ -14,10 +18,16 @@ export default function HomePage() {
       {/* Hero */}
       <section className="relative overflow-hidden bg-dot-matrix pb-24 pt-20">
         <div className="mx-auto max-w-7xl px-6 text-center">
-          <div className="mx-auto inline-flex items-center gap-2 rounded-full border border-stone-300 bg-white px-3.5 py-1 text-xs font-semibold text-stone-700 shadow-xs">
+          <a
+            href={GITHUB_URL}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="mx-auto inline-flex items-center gap-2 rounded-full border border-stone-300 bg-white px-3.5 py-1 text-xs font-semibold text-stone-700 shadow-xs transition hover:border-blue-400 hover:text-blue-700"
+          >
             <span className="h-2 w-2 rounded-full bg-blue-600" />
-            Windows &amp; Linux · Any Project Type · Zero Cloud Lock-In
-          </div>
+            Open Source on GitHub · Windows &amp; Linux · Any Project Type
+            <ArrowUpRight className="h-3.5 w-3.5" />
+          </a>
 
           <h1 className="mx-auto mt-7 max-w-4xl text-4xl font-extrabold tracking-[-0.03em] text-[#111318] sm:text-6xl sm:leading-[1.06]">
             Turn any Linux server into your{" "}
@@ -33,18 +43,20 @@ export default function HomePage() {
 
           <div className="mt-9 flex flex-wrap items-center justify-center gap-3.5">
             <a
-              href="#download"
+              href="#setup"
               className="inline-flex items-center gap-2 rounded-xl bg-[#111318] px-6 py-3 text-sm font-semibold text-white shadow-sm transition hover:bg-blue-600"
             >
-              Download for Windows &amp; Linux
+              Quick Setup Guide
               <ArrowRight className="h-4 w-4" />
             </a>
             <a
-              href="#architecture"
+              href={GITHUB_URL}
+              target="_blank"
+              rel="noopener noreferrer"
               className="inline-flex items-center gap-2 rounded-xl border border-stone-300 bg-white px-6 py-3 text-sm font-semibold text-[#111318] transition hover:border-stone-400 hover:bg-stone-50"
             >
-              <Shield className="h-4 w-4 text-blue-600" />
-              Explore Architecture
+              View on GitHub
+              <ArrowUpRight className="h-4 w-4 text-blue-600" />
             </a>
           </div>
 
@@ -69,6 +81,8 @@ export default function HomePage() {
 
       <BentoFeatures />
       <ArchitectureSection />
+      <SystemDiagrams />
+      <SetupGuide />
       <DownloadSection />
       <Footer />
     </div>
