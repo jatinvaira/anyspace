@@ -3,6 +3,7 @@
 apps/desktop/src-tauri/target/
 **/node_modules/
 **/dist/
+**/.next/
 .DS_Store
 *.swp
 .smoke-reports/
