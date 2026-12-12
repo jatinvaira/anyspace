@@ -4,20 +4,47 @@ type Props = {
   workspaceName: string;
   connectionState: string;
   observed?: string;
+  runtimeKind?: string;
+  template?: string;
 };
 
-export function StatusBar({ workspaceName, connectionState, observed }: Props) {
-  const tone =
+export function StatusBar({
+  workspaceName,
+  connectionState,
+  observed,
+  runtimeKind,
+  template,
+}: Props) {
+  const connTone =
     connectionState === "connected"
       ? "ok"
       : connectionState === "offline" || connectionState === "failed"
         ? "warn"
         : "muted";
+  const rtTone =
+    observed === "running"
+      ? "ok"
+      : observed === "unknown" || observed === "unhealthy"
+        ? "warn"
+        : "muted";
+
   return (
-    <footer className="mb-4 flex flex-wrap items-center gap-3 rounded-lg border border-slate-800 bg-slate-900/50 px-4 py-2 text-xs text-slate-400">
-      <span>Workspace: <strong className="text-slate-200">{workspaceName}</strong></span>
-      <Badge tone={tone}>SSH {connectionState}</Badge>
-      {observed && <Badge tone="muted">runtime {observed}</Badge>}
-    </footer>
+    <div className="mb-5 flex flex-wrap items-center justify-between gap-3 rounded-xl border border-slate-800/90 bg-panel/80 px-4 py-2.5 text-xs text-slate-400">
+      <div className="flex flex-wrap items-center gap-2.5">
+        <span>
+          Workspace: <strong className="text-slate-100">{workspaceName}</strong>
+        </span>
+        {template && (
+          <Badge tone="muted">
+            {template}
+            {runtimeKind && runtimeKind !== "auto" ? ` (${runtimeKind})` : ""}
+          </Badge>
+        )}
+      </div>
+      <div className="flex flex-wrap items-center gap-2">
+        <Badge tone={connTone}>SSH {connectionState}</Badge>
+        {observed && <Badge tone={rtTone}>runtime {observed}</Badge>}
+      </div>
+    </div>
   );
 }
