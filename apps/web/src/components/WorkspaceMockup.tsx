@@ -29,7 +29,7 @@ const PRESETS: Preset[] = [
   {
     id: "compose",
     label: "Docker Compose",
-    runtime: "compose (docker-compose.yml)",
+    runtime: "compose · docker-compose.yml",
     cmd: "docker compose up -d",
     port: "127.0.0.1:8080 → remote:8080",
     excludes: ".git, .env, node_modules",
@@ -45,7 +45,7 @@ const PRESETS: Preset[] = [
   {
     id: "node",
     label: "Node.js / Vite",
-    runtime: "process (auto-detected)",
+    runtime: "process · auto-detected",
     cmd: "npm install && npm run dev -- --host 0.0.0.0",
     port: "127.0.0.1:5173 → remote:5173",
     excludes: ".git, .env, node_modules, dist",
@@ -61,7 +61,7 @@ const PRESETS: Preset[] = [
   {
     id: "python",
     label: "Python / Django",
-    runtime: "process (auto-detected)",
+    runtime: "process · auto-detected",
     cmd: "python3 manage.py runserver 0.0.0.0:8000",
     port: "127.0.0.1:8000 → remote:8000",
     excludes: ".git, .env, .venv, __pycache__",
@@ -77,7 +77,7 @@ const PRESETS: Preset[] = [
   {
     id: "rust",
     label: "Rust / Cargo",
-    runtime: "process (Cargo.toml)",
+    runtime: "process · Cargo.toml",
     cmd: "cargo run --release",
     port: "127.0.0.1:8080 → remote:8080",
     excludes: ".git, .env, target",
@@ -98,31 +98,31 @@ export function WorkspaceMockup() {
 
   return (
     <motion.div
-      initial={{ opacity: 0, y: 24 }}
+      initial={{ opacity: 0, y: 20 }}
       animate={{ opacity: 1, y: 0 }}
-      transition={{ duration: 0.6, delay: 0.15 }}
-      className="mx-auto mt-14 max-w-5xl overflow-hidden rounded-2xl border border-slate-800/90 bg-[#0b1018]/95 shadow-[0_30px_100px_-20px_rgba(16,185,129,0.2)]"
+      transition={{ duration: 0.5, delay: 0.1 }}
+      className="mx-auto mt-14 max-w-5xl overflow-hidden rounded-2xl border border-stone-300/90 bg-white shadow-[0_28px_70px_-20px_rgba(17,19,24,0.16)]"
     >
       {/* Window chrome */}
-      <div className="flex flex-wrap items-center justify-between gap-3 border-b border-slate-800/80 bg-[#0e141f] px-4 py-3">
+      <div className="flex flex-wrap items-center justify-between gap-3 border-b border-stone-200 bg-stone-50 px-4 py-3">
         <div className="flex items-center gap-2">
-          <span className="h-3 w-3 rounded-full bg-rose-500/70" />
-          <span className="h-3 w-3 rounded-full bg-amber-400/70" />
-          <span className="h-3 w-3 rounded-full bg-emerald-400/70" />
-          <span className="ml-2 font-mono text-xs text-slate-400">
-            Anyspace Desktop · 127.0.0.1:9477
+          <span className="h-3 w-3 rounded-full bg-stone-300" />
+          <span className="h-3 w-3 rounded-full bg-stone-300" />
+          <span className="h-3 w-3 rounded-full bg-stone-300" />
+          <span className="ml-2 font-mono text-xs text-stone-500">
+            anyspace-desktop · 127.0.0.1:9477
           </span>
         </div>
-        <div className="flex flex-wrap gap-1.5">
+        <div className="flex flex-wrap gap-1">
           {PRESETS.map((p) => (
             <button
               key={p.id}
               type="button"
               onClick={() => setActive(p.id)}
-              className={`rounded-md px-2.5 py-1 text-xs font-medium transition ${
+              className={`rounded-md px-2.5 py-1 text-xs font-semibold transition ${
                 active === p.id
-                  ? "bg-emerald-400/15 text-emerald-300 ring-1 ring-emerald-400/40"
-                  : "text-slate-400 hover:bg-slate-800/80 hover:text-slate-200"
+                  ? "bg-[#111318] text-white"
+                  : "text-stone-600 hover:bg-stone-200/70 hover:text-[#111318]"
               }`}
             >
               {p.label}
@@ -132,13 +132,13 @@ export function WorkspaceMockup() {
       </div>
 
       {/* App body */}
-      <div className="grid md:grid-cols-[220px_1fr]">
+      <div className="grid md:grid-cols-[210px_1fr]">
         {/* Sidebar */}
-        <div className="hidden border-r border-slate-800/80 bg-[#090d14] p-4 md:block">
-          <div className="mb-4 text-[10px] font-semibold uppercase tracking-wider text-slate-500">
-            Active Workspace
+        <div className="hidden border-r border-stone-200 bg-stone-50/60 p-4 text-left md:block">
+          <div className="mb-2 text-[10px] font-bold uppercase tracking-wider text-stone-400">
+            Workspace
           </div>
-          <div className="mb-5 rounded-lg border border-slate-800 bg-slate-900/70 px-3 py-2 text-xs font-medium text-white">
+          <div className="mb-5 rounded-lg border border-stone-200 bg-white px-3 py-2 font-mono text-xs font-semibold text-[#111318] shadow-xs">
             prod-linux-dev
           </div>
           <div className="space-y-1 text-xs">
@@ -153,10 +153,10 @@ export function WorkspaceMockup() {
             ].map((item, idx) => (
               <div
                 key={item}
-                className={`rounded-md px-2.5 py-1.5 ${
+                className={`rounded-md px-2.5 py-1.5 font-medium ${
                   idx === 1
-                    ? "bg-emerald-400/10 font-medium text-emerald-300"
-                    : "text-slate-400"
+                    ? "bg-blue-600/10 text-blue-700"
+                    : "text-stone-500"
                 }`}
               >
                 {item}
@@ -166,65 +166,65 @@ export function WorkspaceMockup() {
         </div>
 
         {/* Main panels */}
-        <div className="space-y-4 p-5 text-left">
+        <div className="space-y-4 bg-white p-5 text-left">
           {/* Status bar */}
-          <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-slate-800/80 bg-slate-900/50 px-4 py-2.5 text-xs">
+          <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-stone-200 bg-stone-50/80 px-4 py-2.5 text-xs">
             <div className="flex flex-wrap items-center gap-2">
-              <span className="inline-flex items-center gap-1.5 rounded-full bg-emerald-400/10 px-2.5 py-0.5 font-medium text-emerald-300">
+              <span className="inline-flex items-center gap-1.5 rounded-md bg-blue-600/10 px-2.5 py-0.5 font-semibold text-blue-700">
                 <Wifi className="h-3 w-3" /> SSH connected
               </span>
-              <span className="inline-flex items-center gap-1.5 rounded-full bg-emerald-400/10 px-2.5 py-0.5 font-medium text-emerald-300">
-                <Play className="h-3 w-3" /> runtime running
+              <span className="inline-flex items-center gap-1.5 rounded-md bg-emerald-600/10 px-2.5 py-0.5 font-semibold text-emerald-700">
+                <Play className="h-3 w-3" /> running
               </span>
-              <span className="rounded-full border border-slate-700 px-2.5 py-0.5 text-slate-300">
+              <span className="rounded-md border border-stone-200 bg-white px-2.5 py-0.5 font-mono text-[11px] text-stone-600">
                 {preset.runtime}
               </span>
             </div>
-            <span className="inline-flex items-center gap-1 font-mono text-[11px] text-slate-400">
-              <Lock className="h-3 w-3 text-emerald-400" /> StrictHostKeyChecking
+            <span className="inline-flex items-center gap-1 font-mono text-[11px] text-stone-500">
+              <Lock className="h-3 w-3 text-blue-600" /> StrictHostKeyChecking
             </span>
           </div>
 
           {/* 3-col metrics */}
           <div className="grid gap-3 sm:grid-cols-3">
-            <div className="rounded-xl border border-slate-800/80 bg-slate-900/40 p-3.5">
-              <div className="flex items-center gap-2 text-xs text-slate-400">
-                <Server className="h-3.5 w-3.5 text-emerald-400" />
+            <div className="rounded-xl border border-stone-200 bg-white p-3.5">
+              <div className="flex items-center gap-2 text-xs font-medium text-stone-500">
+                <Server className="h-3.5 w-3.5 text-blue-600" />
                 Forwarded Port
               </div>
-              <div className="mt-1.5 font-mono text-xs text-slate-100">
+              <div className="mt-1.5 font-mono text-xs font-semibold text-[#111318]">
                 {preset.port}
               </div>
             </div>
-            <div className="rounded-xl border border-slate-800/80 bg-slate-900/40 p-3.5">
-              <div className="flex items-center gap-2 text-xs text-slate-400">
-                <FolderSync className="h-3.5 w-3.5 text-sky-400" />
+            <div className="rounded-xl border border-stone-200 bg-white p-3.5">
+              <div className="flex items-center gap-2 text-xs font-medium text-stone-500">
+                <FolderSync className="h-3.5 w-3.5 text-orange-600" />
                 Sync Engine
               </div>
-              <div className="mt-1.5 font-mono text-xs text-slate-100">
+              <div className="mt-1.5 font-mono text-xs font-semibold text-[#111318]">
                 {preset.syncMethod}
               </div>
             </div>
-            <div className="rounded-xl border border-slate-800/80 bg-slate-900/40 p-3.5">
-              <div className="flex items-center gap-2 text-xs text-slate-400">
-                <Activity className="h-3.5 w-3.5 text-amber-400" />
+            <div className="rounded-xl border border-stone-200 bg-white p-3.5">
+              <div className="flex items-center gap-2 text-xs font-medium text-stone-500">
+                <Activity className="h-3.5 w-3.5 text-emerald-600" />
                 Host Telemetry
               </div>
-              <div className="mt-1.5 font-mono text-xs text-slate-100">
-                CPU {preset.cpu} · RAM {preset.mem}
+              <div className="mt-1.5 font-mono text-xs font-semibold text-[#111318]">
+                CPU {preset.cpu} · {preset.mem}
               </div>
             </div>
           </div>
 
-          {/* Command & Logs */}
-          <div className="rounded-xl border border-slate-800/80 bg-[#070a0f] p-4 font-mono text-xs">
-            <div className="mb-2 flex items-center justify-between text-slate-500">
-              <span>$ {preset.cmd}</span>
-              <span className="inline-flex items-center gap-1 text-emerald-400">
+          {/* Embedded dark terminal */}
+          <div className="rounded-xl border border-stone-800 bg-[#111318] p-4 font-mono text-xs">
+            <div className="mb-2.5 flex flex-wrap items-center justify-between gap-2 border-b border-stone-800 pb-2 text-stone-400">
+              <span className="text-blue-400">$ {preset.cmd}</span>
+              <span className="inline-flex items-center gap-1 text-[11px] text-emerald-400">
                 <CheckCircle2 className="h-3.5 w-3.5" /> Excludes: {preset.excludes}
               </span>
             </div>
-            <div className="space-y-1 text-slate-300">
+            <div className="space-y-1 text-stone-300">
               {preset.logs.map((line, i) => (
                 <div key={i} className="truncate">
                   {line}

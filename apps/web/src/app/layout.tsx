@@ -26,8 +26,8 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="en" className={`${sans.variable} ${mono.variable} dark`}>
-      <body className="min-h-screen bg-[#06090e] font-sans text-slate-100 antialiased selection:bg-emerald-400/20 selection:text-emerald-200">
+    <html lang="en" className={`${sans.variable} ${mono.variable}`}>
+      <body className="min-h-screen bg-[#faf9f6] font-sans text-[#111318] antialiased selection:bg-blue-600/15 selection:text-blue-900">
         {children}
       </body>
     </html>

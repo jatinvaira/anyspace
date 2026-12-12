@@ -1,6 +1,6 @@
 "use client";
 
-import { ArrowRight, Check, Lock, Server, Terminal } from "lucide-react";
+import { Check, Lock, Server, Terminal } from "lucide-react";
 import { useState } from "react";
 
 const TABS = [
@@ -70,24 +70,24 @@ export function ArchitectureSection() {
   return (
     <section
       id="architecture"
-      className="border-y border-slate-800/70 bg-[#080c12] py-24"
+      className="bg-[#111318] py-24 text-stone-100"
     >
       <div className="mx-auto max-w-7xl px-6">
         <div className="grid gap-12 lg:grid-cols-2 lg:items-center">
           <div>
-            <span className="text-xs font-semibold uppercase tracking-widest text-emerald-400">
+            <span className="font-mono text-xs font-semibold uppercase tracking-widest text-blue-400">
               System Design
             </span>
             <h2 className="mt-3 text-3xl font-bold tracking-tight text-white sm:text-4xl">
               Three clean boundaries. Zero magic.
             </h2>
-            <p className="mt-4 text-base text-slate-400">
+            <p className="mt-4 text-base text-stone-400">
               Anyspace splits the interactive UI, the local Rust control plane, and
               the remote allowlisted runner so every failure mode is isolated and
               recoverable.
             </p>
 
-            <div className="mt-8 space-y-5">
+            <div className="mt-8 space-y-6">
               {[
                 {
                   icon: Terminal,
@@ -108,14 +108,14 @@ export function ArchitectureSection() {
                 const Icon = step.icon;
                 return (
                   <div key={step.title} className="flex gap-4">
-                    <div className="mt-0.5 flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border border-slate-800 bg-slate-900 text-emerald-400">
+                    <div className="mt-0.5 flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border border-stone-700 bg-stone-900 text-orange-400">
                       <Icon className="h-4 w-4" />
                     </div>
                     <div>
                       <h3 className="text-sm font-semibold text-white">
                         {step.title}
                       </h3>
-                      <p className="mt-1 text-sm text-slate-400">{step.text}</p>
+                      <p className="mt-1 text-sm text-stone-400">{step.text}</p>
                     </div>
                   </div>
                 );
@@ -123,8 +123,8 @@ export function ArchitectureSection() {
             </div>
           </div>
 
-          <div className="overflow-hidden rounded-2xl border border-slate-800 bg-[#0b1018] shadow-2xl">
-            <div className="flex items-center justify-between border-b border-slate-800 bg-[#0e141f] px-4 py-2.5">
+          <div className="overflow-hidden rounded-2xl border border-stone-800 bg-[#090b0f] shadow-2xl">
+            <div className="flex items-center justify-between border-b border-stone-800 bg-[#14171f] px-4 py-2.5">
               <div className="flex gap-1.5">
                 {TABS.map((t) => (
                   <button
@@ -133,8 +133,8 @@ export function ArchitectureSection() {
                     onClick={() => setTab(t.id)}
                     className={`rounded-md px-3 py-1 font-mono text-xs transition ${
                       tab === t.id
-                        ? "bg-emerald-400/15 text-emerald-300"
-                        : "text-slate-400 hover:text-slate-200"
+                        ? "bg-blue-600 text-white"
+                        : "text-stone-400 hover:text-stone-200"
                     }`}
                   >
                     {t.label}
@@ -142,7 +142,7 @@ export function ArchitectureSection() {
                 ))}
               </div>
             </div>
-            <pre className="overflow-x-auto p-5 font-mono text-xs leading-relaxed text-slate-300">
+            <pre className="overflow-x-auto p-5 font-mono text-xs leading-relaxed text-stone-300">
               <code>{current.code}</code>
             </pre>
           </div>
@@ -151,15 +151,15 @@ export function ArchitectureSection() {
         {/* Security callout strip */}
         <div
           id="security"
-          className="mt-16 grid gap-4 rounded-2xl border border-emerald-500/20 bg-emerald-950/10 p-6 sm:grid-cols-3"
+          className="mt-16 grid gap-4 rounded-2xl border border-stone-800 bg-stone-900/60 p-6 sm:grid-cols-3"
         >
           {[
             "StrictHostKeyChecking=yes with isolated known_hosts",
             "Host-key change immediately blocks with host_key_changed",
             "No cloud control plane required to connect or run",
           ].map((item) => (
-            <div key={item} className="flex items-start gap-2.5 text-sm text-slate-200">
-              <Check className="mt-0.5 h-4 w-4 shrink-0 text-emerald-400" />
+            <div key={item} className="flex items-start gap-2.5 text-sm text-stone-200">
+              <Check className="mt-0.5 h-4 w-4 shrink-0 text-blue-400" />
               <span>{item}</span>
             </div>
           ))}
