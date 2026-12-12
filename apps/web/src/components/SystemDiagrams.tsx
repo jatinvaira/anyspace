@@ -20,7 +20,7 @@ export function SystemDiagrams() {
           </h2>
         </div>
 
-        <div className="inline-flex rounded-xl border border-stone-200 bg-white p-1 shadow-xs">
+        <div className="flex flex-wrap rounded-xl border border-stone-200 bg-white p-1 shadow-xs">
           {[
             { id: "architecture", label: "System Topology" },
             { id: "recovery", label: "Tunnel & Sync Recovery" },
@@ -46,7 +46,7 @@ export function SystemDiagrams() {
         <div className="rounded-2xl border border-stone-200 bg-white p-6 sm:p-10 shadow-xs">
           <div className="grid items-stretch gap-6 lg:grid-cols-[1fr_auto_1fr]">
             {/* Client Box */}
-            <div className="rounded-xl border border-stone-200 bg-stone-50/70 p-6">
+            <div className="min-w-0 rounded-xl border border-stone-200 bg-stone-50/70 p-4 sm:p-6">
               <div className="mb-4 flex items-center justify-between">
                 <span className="font-mono text-xs font-bold uppercase tracking-wider text-blue-600">
                   Workstation (Windows / Linux)
@@ -95,7 +95,7 @@ export function SystemDiagrams() {
             </div>
 
             {/* Remote Box */}
-            <div className="rounded-xl border border-stone-800 bg-[#111318] p-6 text-stone-100">
+            <div className="min-w-0 rounded-xl border border-stone-800 bg-[#111318] p-4 text-stone-100 sm:p-6">
               <div className="mb-4 flex items-center justify-between">
                 <span className="font-mono text-xs font-bold uppercase tracking-wider text-orange-400">
                   Remote Linux Host (Ubuntu / Debian)

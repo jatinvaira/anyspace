@@ -74,7 +74,7 @@ export function ArchitectureSection() {
     >
       <div className="mx-auto max-w-7xl px-6">
         <div className="grid gap-12 lg:grid-cols-2 lg:items-center">
-          <div>
+          <div className="min-w-0">
             <span className="font-mono text-xs font-semibold uppercase tracking-widest text-blue-400">
               System Design
             </span>
@@ -123,9 +123,9 @@ export function ArchitectureSection() {
             </div>
           </div>
 
-          <div className="overflow-hidden rounded-2xl border border-stone-800 bg-[#090b0f] shadow-2xl">
+          <div className="min-w-0 overflow-hidden rounded-2xl border border-stone-800 bg-[#090b0f] shadow-2xl">
             <div className="flex items-center justify-between border-b border-stone-800 bg-[#14171f] px-4 py-2.5">
-              <div className="flex gap-1.5">
+              <div className="flex flex-wrap gap-1.5">
                 {TABS.map((t) => (
                   <button
                     key={t.id}

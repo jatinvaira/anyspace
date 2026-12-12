@@ -166,7 +166,7 @@ export function WorkspaceMockup() {
         </div>
 
         {/* Main panels */}
-        <div className="space-y-4 bg-white p-5 text-left">
+        <div className="min-w-0 space-y-4 bg-white p-4 text-left sm:p-5">
           {/* Status bar */}
           <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-stone-200 bg-stone-50/80 px-4 py-2.5 text-xs">
             <div className="flex flex-wrap items-center gap-2">

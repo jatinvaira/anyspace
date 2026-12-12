@@ -12,12 +12,12 @@ const GITHUB_URL = "https://github.com/jatinvaira/anyspace";
 
 export default function HomePage() {
   return (
-    <div className="min-h-screen bg-[#faf9f6]">
+    <div className="min-h-screen overflow-x-clip bg-[#faf9f6]">
       <Navbar />
 
       {/* Hero */}
-      <section className="relative overflow-hidden bg-dot-matrix pb-24 pt-20">
-        <div className="mx-auto max-w-7xl px-6 text-center">
+      <section className="relative overflow-hidden bg-dot-matrix pb-20 pt-14 sm:pb-24 sm:pt-20">
+        <div className="mx-auto max-w-7xl px-4 text-center sm:px-6">
           <a
             href={GITHUB_URL}
             target="_blank"

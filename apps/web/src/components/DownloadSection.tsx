@@ -15,8 +15,8 @@ function CopyCommand({ cmd }: { cmd: string }) {
   };
 
   return (
-    <div className="mt-4 flex items-center justify-between gap-2 rounded-xl border border-stone-200 bg-stone-50 px-3.5 py-2.5 font-mono text-xs text-[#111318]">
-      <span className="truncate">{cmd}</span>
+    <div className="mt-4 flex min-w-0 items-center justify-between gap-2 rounded-xl border border-stone-200 bg-stone-50 px-3.5 py-2.5 font-mono text-xs text-[#111318]">
+      <span className="min-w-0 truncate">{cmd}</span>
       <button
         type="button"
         onClick={copy}
@@ -51,7 +51,7 @@ export function DownloadSection() {
 
       {/* Package Managers */}
       <div className="mt-12 grid gap-5 md:grid-cols-2 lg:grid-cols-4">
-        <div className="rounded-2xl border border-stone-200 bg-white p-5 shadow-xs">
+        <div className="min-w-0 rounded-2xl border border-stone-200 bg-white p-5 shadow-xs">
           <div className="flex items-center justify-between">
             <span className="inline-flex items-center gap-2 text-sm font-bold text-[#111318]">
               <Package className="h-4 w-4 text-rose-600" /> npm
@@ -71,7 +71,7 @@ export function DownloadSection() {
           <CopyCommand cmd="npm i -g @jatinvaira/anyspace" />
         </div>
 
-        <div className="rounded-2xl border border-stone-200 bg-white p-5 shadow-xs">
+        <div className="min-w-0 rounded-2xl border border-stone-200 bg-white p-5 shadow-xs">
           <div className="flex items-center justify-between">
             <span className="inline-flex items-center gap-2 text-sm font-bold text-[#111318]">
               <Box className="h-4 w-4 text-blue-600" /> PyPI
@@ -91,7 +91,7 @@ export function DownloadSection() {
           <CopyCommand cmd="pip install anyspace-cli" />
         </div>
 
-        <div className="rounded-2xl border border-stone-200 bg-white p-5 shadow-xs">
+        <div className="min-w-0 rounded-2xl border border-stone-200 bg-white p-5 shadow-xs">
           <div className="flex items-center justify-between">
             <span className="inline-flex items-center gap-2 text-sm font-bold text-[#111318]">
               <Terminal className="h-4 w-4 text-orange-600" /> crates.io
@@ -111,7 +111,7 @@ export function DownloadSection() {
           <CopyCommand cmd="cargo install anyspace-agent" />
         </div>
 
-        <div className="rounded-2xl border border-stone-200 bg-white p-5 shadow-xs">
+        <div className="min-w-0 rounded-2xl border border-stone-200 bg-white p-5 shadow-xs">
           <div className="flex items-center justify-between">
             <span className="inline-flex items-center gap-2 text-sm font-bold text-[#111318]">
               <Server className="h-4 w-4 text-emerald-600" /> GHCR Docker

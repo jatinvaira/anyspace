@@ -82,8 +82,8 @@ export function SetupGuide() {
 
         <div className="space-y-8">
           {/* Step 1 */}
-          <div className="rounded-2xl border border-stone-200 bg-[#faf9f6] p-6">
-            <div className="flex items-center justify-between">
+          <div className="min-w-0 rounded-2xl border border-stone-200 bg-[#faf9f6] p-5 sm:p-6">
+            <div className="flex flex-wrap items-center justify-between gap-2">
               <h3 className="text-base font-bold text-[#111318]">
                 1. Clone the repository &amp; start the local agent
               </h3>
@@ -117,8 +117,8 @@ anyspace`
           </div>
 
           {/* Step 2 */}
-          <div className="rounded-2xl border border-stone-200 bg-[#faf9f6] p-6">
-            <div className="flex items-center justify-between">
+          <div className="min-w-0 rounded-2xl border border-stone-200 bg-[#faf9f6] p-5 sm:p-6">
+            <div className="flex flex-wrap items-center justify-between gap-2">
               <h3 className="text-base font-bold text-[#111318]">
                 2. Install <code className="font-mono">anyspace-runner</code> on your
                 remote Linux host
@@ -144,8 +144,8 @@ anyspace`
           </div>
 
           {/* Step 3 */}
-          <div className="rounded-2xl border border-stone-200 bg-[#faf9f6] p-6">
-            <div className="flex items-center justify-between">
+          <div className="min-w-0 rounded-2xl border border-stone-200 bg-[#faf9f6] p-5 sm:p-6">
+            <div className="flex flex-wrap items-center justify-between gap-2">
               <h3 className="text-base font-bold text-[#111318]">
                 3. Launch the Desktop App &amp; Auto-Detect your project
               </h3>
