@@ -97,18 +97,21 @@ export function SetupGuide() {
               </a>
             </div>
             <p className="mt-1.5 text-sm text-stone-600">
-              Requires Rust (<code className="font-mono">cargo</code>), Node.js 20+,
-              and OpenSSH.
+              Install the local agent via npm, PyPI, or Cargo—or clone and run from source.
             </p>
             <CopyBlock
               code={
                 os === "windows"
-                  ? `git clone https://github.com/jatinvaira/anyspace.git
-cd anyspace
-cargo run -p anyspace-agent`
-                  : `git clone https://github.com/jatinvaira/anyspace.git
-cd anyspace
-cargo run -p anyspace-agent`
+                  ? `# Option A: Install via npm, pip, or cargo
+npm install -g @jatinvaira/anyspace
+# or: pip install anyspace-cli
+# or: cargo install anyspace-agent
+anyspace`
+                  : `# Option A: Install via npm, pip, or cargo
+npm install -g @jatinvaira/anyspace
+# or: pip install anyspace-cli
+# or: cargo install anyspace-agent
+anyspace`
               }
             />
           </div>
