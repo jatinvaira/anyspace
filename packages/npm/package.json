@@ -1,0 +1,35 @@
+{
+  "name": "@jatinvaira/anyspace",
+  "version": "0.1.0",
+  "description": "Local-first, bring-your-own-server remote workspace controller CLI & agent for Windows and Linux.",
+  "license": "MIT",
+  "homepage": "https://anyspace.vaira.cc",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/jatinvaira/anyspace.git"
+  },
+  "keywords": [
+    "anyspace",
+    "remote-development",
+    "openssh",
+    "docker-compose",
+    "workspace",
+    "mcp"
+  ],
+  "os": ["linux", "win32"],
+  "cpu": ["x64"],
+  "bin": {
+    "anyspace": "bin/anyspace.js"
+  },
+  "scripts": {
+    "postinstall": "node scripts/postinstall.js"
+  },
+  "publishConfig": {
+    "access": "public"
+  },
+  "files": [
+    "bin/anyspace.js",
+    "scripts/postinstall.js",
+    "README.md"
+  ]
+}
