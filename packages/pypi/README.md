@@ -1,4 +1,4 @@
-# anyspace
+# anyspace-cli
 
 **Local-first, bring-your-own-server remote workspace controller for Windows and Linux.**
 
@@ -8,11 +8,11 @@
 ## Install
 
 ```bash
-pip install anyspace
+pip install anyspace-cli
 # or
-pipx install anyspace
+pipx install anyspace-cli
 # or
-uvx anyspace
+uvx --from anyspace-cli anyspace
 ```
 
 ## Usage

@@ -3,7 +3,7 @@ requires = ["setuptools>=68"]
 build-backend = "setuptools.build_meta"
 
 [project]
-name = "anyspace"
+name = "anyspace-cli"
 version = "0.1.0"
 description = "Local-first, bring-your-own-server remote workspace controller for Windows and Linux."
 readme = "README.md"
